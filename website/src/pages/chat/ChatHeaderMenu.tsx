@@ -114,6 +114,9 @@ export function ChatHeaderMenu({ activeSlot, agent, onReveal, onRename, onAutoTi
     queryKey: ['mcp-servers-full'],
     queryFn: () => api.mcpServers(),
     enabled: mcpOpen,
+    // Asked again on each open, like the active list above: a tool disabled on
+    // the MCP Servers page meanwhile would otherwise keep its old count here.
+    staleTime: 0,
   })
   const toolsByServer = useMemo(
     () => Object.fromEntries(fullServers.map(s => [s.name, { tools: s.tools, disabledTools: s.disabledTools }])),
