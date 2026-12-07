@@ -1238,6 +1238,14 @@ class TestAllowedRepoRoots:
     def test_empty_and_whitespace_projects_are_skipped(self):
         assert wt._allowed_repo_roots(self._state("", "   ", None)) == []
 
+    def test_a_blank_project_never_resolves_to_a_directory(self, tmp_path, monkeypatch):
+        """Blank text names no folder, even where it resolves to one: on Windows
+        ``realpath("   ")`` is the working directory, and here a folder spelled
+        ``"   "`` stands in for that."""
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "   ").mkdir()
+        assert wt._allowed_repo_roots(self._state("   ")) == []
+
     def test_missing_directories_are_skipped(self, tmp_path):
         assert wt._allowed_repo_roots(self._state(str(tmp_path / "gone"))) == []
 
@@ -1252,11 +1260,12 @@ class TestAllowedRepoRoots:
         roots = wt._allowed_repo_roots(self._state(str(proj), str(proj)))
         assert roots == [os.path.realpath(str(proj))]
 
-    def test_projects_are_realpathed_and_stripped(self, tmp_path):
+    def test_projects_are_kept_as_stored_not_stripped(self, tmp_path):
+        """A folder name can end in a space, so padding names another folder, not ``proj``."""
         proj = tmp_path / "proj"
         proj.mkdir()
         roots = wt._allowed_repo_roots(self._state(f"  {proj}  "))
-        assert roots == [os.path.realpath(str(proj))]
+        assert roots == []
 
     def test_non_string_project_is_coerced_then_skipped(self):
         assert wt._allowed_repo_roots(self._state(12345)) == []
